@@ -14,6 +14,11 @@ const userSchema = new mongoose.Schema(
             unique: true,
             lowercase: true,
             trim: true
+        },
+
+        passwordHash: {
+            type: String,
+            select: false
         }
     },
     {  timestamps: true }
