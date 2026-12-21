@@ -3,5 +3,6 @@ export function errorHandler(err, req, res, next) {
     console.error(err);
     res.status(status).json({
         error: err.message,
+        details: err.details,
     });
 }
