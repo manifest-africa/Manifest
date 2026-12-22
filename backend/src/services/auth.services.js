@@ -20,3 +20,15 @@ export async function registerUser({ name, email, password }) {
         throw err;
     }
 }
+
+export async function loginUser({ email, password }) {
+    const user = await User.findOne({ email }).select("+passwordHash");
+    const ok = user && user.passwordHash && (await bcrypt.compare(password, user.passwordHash));
+    if (!ok) {
+        const err = new Error("Invalid email or password");
+        err.status = 401;
+        throw err;
+    }
+
+    return { id: user._id, name: user.name, email: user.email };
+}
