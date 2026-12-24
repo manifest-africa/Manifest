@@ -37,7 +37,7 @@ export async function getUserById(id) {
     const user = await User.findById(id);
 
     if (!user) {
-        const err = new Error("Not aunthenticated");
+        const err = new Error("Not authenticated");
         err.status = 401;
         throw err;
     }
