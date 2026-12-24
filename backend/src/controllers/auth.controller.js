@@ -1,4 +1,4 @@
-import { loginUser, registerUser } from "../services/auth.services.js";
+import { getUserById, loginUser, registerUser } from "../services/auth.services.js";
 
 export async function register(req, res) {
     const user = await registerUser(req.body);
@@ -18,5 +18,10 @@ export async function login(req, res) {
         req.session.save((err) => (err ? reject(err) : resolve()));
     });
 
+    res.json({ user });
+}
+
+export async function me(req, res) {
+    const user = await getUserById(req.session.userId);
     res.json({ user });
 }

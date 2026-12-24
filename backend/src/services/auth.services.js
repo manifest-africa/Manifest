@@ -32,3 +32,15 @@ export async function loginUser({ email, password }) {
 
     return { id: user._id, name: user.name, email: user.email };
 }
+
+export async function getUserById(id) {
+    const user = await User.findById(id);
+
+    if (!user) {
+        const err = new Error("Not aunthenticated");
+        err.status = 401;
+        throw err;
+    }
+
+    return { id: user._id, name: user.name, email: user.email };
+}
