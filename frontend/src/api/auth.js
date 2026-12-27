@@ -9,3 +9,23 @@ export async function fetchMe() {
         throw err;
     }
 }
+
+export async function login(credentials) {
+    const data = await request("/api/auth/login", {
+        method: "POST",
+        body: credentials,
+    });
+    return data.user;
+}
+
+export async function register(input) {
+    const data = await request("/api/auth/register", {
+        method: "POST",
+        body: input,
+    });
+    return data.user;
+}
+
+export async function logout() {
+    await request("/api/auth/logout", { method: "POST" });
+}
