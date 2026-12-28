@@ -6,6 +6,7 @@ import Button from "../components/ui/Button.jsx";
 import Input from "../components/ui/Input.jsx";
 import PasswordInput from "../components/ui/PasswordInput.jsx";
 import LedgerPanel from "../components/auth/LedgerPanel.jsx";
+import AuthLayout from "../layouts/AuthLayout.jsx"
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -39,7 +40,7 @@ export default function LoginPage() {
       <LedgerPanel />
 
       <main className="flex items-center justify-center px-4 py-12">
-        <div className="w-full max-w-[400px]">
+        <AuthLayout>
           <p className="font-mono text-xs text-text-secondary">MANIFEST / ACCOUNT ACCESS</p>
           <h1 className="mt-2 text-[28px] leading-9 font-semibold tracking-tight">Sign in</h1>
           <p className="mt-2 text-[15px] leading-6 text-text-secondary">
@@ -83,7 +84,7 @@ export default function LoginPage() {
               Create an account
             </Link>
           </p>
-        </div>
+        </AuthLayout>
       </main>
     </div>
   );
