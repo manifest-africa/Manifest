@@ -1,9 +1,12 @@
-export default function Input({ id, label, error, ...props }) {
+export default function Input({ id, label, error, labelAction, ...props }) {
   return (
     <div>
-      <label htmlFor={id} className="mb-2 block text-[15px] leading-6 font-medium">
-        {label}
-      </label>
+      <div className="mb-2 flex items-center justify-between">
+        <label htmlFor={id} className="text-[15px] leading-6 font-medium">
+          {label}
+        </label>
+        {labelAction}
+      </div>
       <input
         id={id}
         aria-invalid={error ? "true" : undefined}
