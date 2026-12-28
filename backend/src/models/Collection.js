@@ -5,8 +5,7 @@ const collectionSchema = new mongoose.Schema(
         owner: {
             type: mongoose.Schema.Types.ObjectId,
             ref: "User",
-            required: true,
-            index: true
+            required: true
         },
 
         name: {
@@ -15,9 +14,15 @@ const collectionSchema = new mongoose.Schema(
             trim: true
         },
 
-        files: [{ type: mongoose.Schema.Types.ObjectId, ref: "File" }]
+        parent: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Collection",
+            default: null
+        }
     },
     { timestamps: true }
 );
+
+collectionSchema.index({ owner: 1, parent: 1, name: 1 }, { unique: true });
 
 export const Collection = mongoose.model("Collection", collectionSchema);

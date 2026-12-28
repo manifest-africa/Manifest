@@ -5,8 +5,7 @@ const fileSchema = new mongoose.Schema(
         owner: {
             type: mongoose.Schema.Types.ObjectId,
             ref: "User",
-            required: true,
-            index: true
+            required: true
         },
 
         name: {
@@ -29,9 +28,17 @@ const fileSchema = new mongoose.Schema(
             type: String,
             required: true,
             unique: true
+        },
+
+        parent: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Collection",
+            default: null
         }
     },
     { timestamps: true }
 );
+
+fileSchema.index({ owner: 1, parent: 1 });
 
 export const File = mongoose.model("File", fileSchema);
