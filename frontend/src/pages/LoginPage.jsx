@@ -5,6 +5,7 @@ import { ApiError } from "../api/client.js";
 import Button from "../components/ui/Button.jsx";
 import Input from "../components/ui/Input.jsx";
 import PasswordInput from "../components/ui/PasswordInput.jsx";
+import LedgerPanel from "../components/auth/LedgerPanel.jsx";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -35,9 +36,7 @@ export default function LoginPage() {
 
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
-      <aside className="hidden bg-bg-inverse text-text-inverse lg:block">
-        {/* the left panel's content comes in a later task */}
-      </aside>
+      <LedgerPanel />
 
       <main className="flex items-center justify-center px-4 py-12">
         <div className="w-full max-w-[400px]">
