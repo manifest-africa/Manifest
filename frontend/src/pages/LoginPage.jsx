@@ -1,7 +1,37 @@
-import Button from "../components/ui/Button";
-import Input from "../components/ui/Input";
+import { useState } from "react";
+import { useNavigate } from "react-router";
+import { useLogin } from "../hooks/useLogin.js";
+import { ApiError } from "../api/client.js";
+import Button from "../components/ui/Button.jsx";
+import Input from "../components/ui/Input.jsx";
 
 export default function LoginPage() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const login = useLogin();
+  const navigate = useNavigate();
+
+  function handleSubmit(event) {
+    event.preventDefault();
+    login.mutate(
+      { email, password },
+      { onSuccess: () => navigate("/") }
+    );
+  }
+
+  function fieldError(name) {
+    return login.error?.details?.find((d) => d.field === name)?.message;
+  }
+
+  let formError = null;
+  if (login.error) {
+    if (!(login.error instanceof ApiError)) {
+      formError = "Can't reach the server. Check your connection and try again.";
+    } else if (!login.error.details) {
+      formError = login.error.message;
+    }
+  }
+
   return (
     <main className="mx-auto mt-16 max-w-[400px] px-4">
       <p className="font-mono text-xs text-text-secondary">MANIFEST / ACCOUNT ACCESS</p>
@@ -10,10 +40,37 @@ export default function LoginPage() {
         Your delivery ledger, all in one place.
       </p>
 
-      <form className="mt-8 space-y-6">
-        <Input id="email" label="Email" type="email" placeholder="you@company.com" />
-        <Input id="password" label="Password" type="password" placeholder="Enter your password" />
-        <Button type="submit" className="w-full">Sign in</Button>
+      <form onSubmit={handleSubmit} noValidate className="mt-8 space-y-6">
+        <Input
+          id="email"
+          label="Email"
+          type="email"
+          placeholder="you@company.com"
+          autoComplete="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          error={fieldError("email")}
+        />
+        <Input
+          id="password"
+          label="Password"
+          type="password"
+          placeholder="Enter your password"
+          autoComplete="current-password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          error={fieldError("password")}
+        />
+
+        {formError && (
+          <p role="alert" className="text-[13px] leading-5 text-danger">
+            {formError}
+          </p>
+        )}
+
+        <Button type="submit" className="w-full" disabled={login.isPending}>
+          {login.isPending ? "Signing in..." : "Sign in"}
+        </Button>
       </form>
     </main>
   );
