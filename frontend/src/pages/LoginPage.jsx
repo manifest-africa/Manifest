@@ -4,6 +4,7 @@ import { useLogin } from "../hooks/useLogin.js";
 import { ApiError } from "../api/client.js";
 import Button from "../components/ui/Button.jsx";
 import Input from "../components/ui/Input.jsx";
+import PasswordInput from "../components/ui/PasswordInput.jsx";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -57,10 +58,9 @@ export default function LoginPage() {
               onChange={(e) => setEmail(e.target.value)}
               error={fieldError("email")}
             />
-            <Input
+            <PasswordInput
               id="password"
               label="Password"
-              type="password"
               placeholder="Enter your password"
               autoComplete="current-password"
               value={password}
