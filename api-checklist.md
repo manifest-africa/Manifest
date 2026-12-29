@@ -1,0 +1,26 @@
+# API checklist (Postman)
+
+Base URL: http://localhost:4000 (user 1). Use http://127.0.0.1:4000 for user 2:
+cookies are stored per host, so the two hosts act as two separate logins.
+
+## Auth
+- [ ] POST /api/auth/register, valid body: 201, user without passwordHash
+- [ ] POST /api/auth/register, same email: 409
+- [ ] POST /api/auth/register, empty fields: 400 with details for name, email, password
+- [ ] POST /api/auth/login, right password: 200, sid cookie set (HttpOnly)
+- [ ] POST /api/auth/login, wrong password: 401, no cookie
+- [ ] POST /api/auth/login, unknown email: 401, same message as wrong password
+- [ ] GET /api/auth/me, logged in: 200 with user
+- [ ] GET /api/auth/me, logged out: 401
+- [ ] POST /api/auth/logout: 204, then GET /api/auth/me returns 401
+
+## Collections
+- [ ] GET /api/collections, logged out: 401
+- [ ] POST /api/collections {name}: 201, no owner in the response
+- [ ] POST /api/collections, same name at the same level: 409
+- [ ] POST /api/collections with parent = your collection id: 201
+- [ ] POST /api/collections, name empty: 400 with details
+- [ ] POST /api/collections, parent "abc": 400
+- [ ] POST /api/collections, parent = unused valid id: 404
+- [ ] Ownership: user 2 uses user 1's collection id as parent: 404 (not 403)
+- [ ] GET /api/collections: only your top-level collections, sorted by name
