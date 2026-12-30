@@ -3,7 +3,13 @@ import { httpError } from "../utils/httpError.js";
 import { isObjectId } from "../utils/objectId.js";
 
 function toDto(c) {
-  return { id: c._id, name: c.name, parent: c.parent, createdAt: c.createdAt, updatedAt: c.updatedAt };
+  return {
+    id: c._id,
+    name: c.name,
+    parent: c.parent,
+    createdAt: c.createdAt,
+    updatedAt: c.updatedAt,
+  };
 }
 
 export async function createCollection(ownerId, { name, parent }) {
@@ -13,7 +19,11 @@ export async function createCollection(ownerId, { name, parent }) {
   }
 
   try {
-    const collection = await Collection.create({ owner: ownerId, name, parent: parent ?? null });
+    const collection = await Collection.create({
+      owner: ownerId,
+      name,
+      parent: parent ?? null,
+    });
     return toDto(collection);
   } catch (err) {
     if (err.code === 11000) {
@@ -46,4 +56,46 @@ export async function getCollection(ownerId, id) {
   const children = await Collection.find({ owner: ownerId, parent: collection._id }).sort({ name: 1 });
 
   return { collection: toDto(collection), breadcrumb, collections: children.map(toDto) };
+}
+
+export async function updateCollection(ownerId, id, { name, parent }) {
+  if (!isObjectId(id)) throw httpError(404, "Collection not found");
+
+  const collection = await Collection.findOne({ _id: id, owner: ownerId });
+  if (!collection) throw httpError(404, "Collection not found");
+
+  if (name !== undefined) collection.name = name;
+
+  if (parent !== undefined) {
+    if (parent !== null) {
+      const target = await Collection.findOne({ _id: parent, owner: ownerId });
+      if (!target) throw httpError(404, "Collection not found");
+
+      // Walk up from the destination. If we meet the collection being moved,
+      // the destination sits inside it, and the move would cut the branch off.
+      let cursor = target;
+      for (let depth = 0; cursor && depth < 50; depth++) {
+        if (cursor._id.equals(collection._id)) {
+          throw httpError(
+            400,
+            "A collection can't be moved into itself or one of its own sub-collections"
+          );
+        }
+        cursor = cursor.parent
+          ? await Collection.findOne({ _id: cursor.parent, owner: ownerId })
+          : null;
+      }
+    }
+    collection.parent = parent;
+  }
+
+  try {
+    await collection.save();
+    return toDto(collection);
+  } catch (err) {
+    if (err.code === 11000) {
+      throw httpError(409, "A collection with this name already exists here");
+    }
+    throw err;
+  }
 }
