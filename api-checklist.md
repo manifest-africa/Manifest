@@ -24,3 +24,18 @@ cookies are stored per host, so the two hosts act as two separate logins.
 - [ ] POST /api/collections, parent = unused valid id: 404
 - [ ] Ownership: user 2 uses user 1's collection id as parent: 404 (not 403)
 - [ ] GET /api/collections: only your top-level collections, sorted by name
+- [ ] GET /api/collections/:id, own collection: 200 with collection, breadcrumb (root to current), and children
+- [ ] GET /api/collections/:id, child collection: breadcrumb has both names, in order
+- [ ] GET /api/collections/abc: 404
+- [ ] GET /api/collections/<unused valid id>: 404
+- [ ] GET /api/collections/<user 1's id> as user 2: 404 (not 403)
+- [ ] PATCH /api/collections/:id {name}: 200, renamed
+- [ ] PATCH, new name equals a sibling's name: 409
+- [ ] PATCH, empty body: 400
+- [ ] PATCH {parent: <another own collection>}: 200, then GET shows the new breadcrumb
+- [ ] PATCH {parent: null}: 200, collection is top-level again
+- [ ] PATCH {parent: <its own id>}: 400
+- [ ] PATCH {parent: <one of its own sub-collections>}: 400
+- [ ] PATCH {parent: <user 1's collection>} as user 2: 404
+- [ ] PATCH <user 1's collection id> as user 2: 404
+- [ ] PATCH /api/collections/abc: 404
