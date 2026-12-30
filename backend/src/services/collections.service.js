@@ -1,4 +1,5 @@
 import { Collection } from "../models/Collection.js";
+import { File } from "../models/File.js";
 import { httpError } from "../utils/httpError.js";
 import { isObjectId } from "../utils/objectId.js";
 
@@ -71,8 +72,6 @@ export async function updateCollection(ownerId, id, { name, parent }) {
       const target = await Collection.findOne({ _id: parent, owner: ownerId });
       if (!target) throw httpError(404, "Collection not found");
 
-      // Walk up from the destination. If we meet the collection being moved,
-      // the destination sits inside it, and the move would cut the branch off.
       let cursor = target;
       for (let depth = 0; cursor && depth < 50; depth++) {
         if (cursor._id.equals(collection._id)) {
@@ -98,4 +97,26 @@ export async function updateCollection(ownerId, id, { name, parent }) {
     }
     throw err;
   }
+}
+
+export async function deleteCollection(ownerId, id) {
+  if (!isObjectId(id)) throw httpError(404, "Collection not found");
+
+  const collection = await Collection.findOne({ _id: id, owner: ownerId });
+  if (!collection) throw httpError(404, "Collection not found");
+
+  const subCollections = await Collection.countDocuments({
+    owner: ownerId,
+    parent: collection._id,
+  });
+  const files = await File.countDocuments({
+    owner: ownerId,
+    parent: collection._id,
+  });
+
+  if (subCollections > 0 || files > 0) {
+    throw httpError(409, "Move or delete what's inside this collection first");
+  }
+
+  await collection.deleteOne();
 }

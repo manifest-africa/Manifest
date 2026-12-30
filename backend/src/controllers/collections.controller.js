@@ -3,6 +3,7 @@ import {
   listCollections,
   getCollection,
   updateCollection,
+  deleteCollection,
 } from "../services/collections.service.js";
 
 export async function create(req, res) {
@@ -23,4 +24,9 @@ export async function get(req, res) {
 export async function update(req, res) {
   const collection = await updateCollection(req.session.userId, req.params.id, req.body);
   res.json({ collection });
+}
+
+export async function remove(req, res) {
+  await deleteCollection(req.session.userId, req.params.id);
+  res.status(204).end();
 }
