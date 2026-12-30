@@ -31,11 +31,16 @@ export function buildStorageKey(ownerId) {
 }
 
 // A ticket for uploading ONE object, valid for 5 minutes.
-export function createUploadUrl(key, contentType, expiresIn = 300) {
+export function createUploadUrl(key, contentType, size, expiresIn = 300) {
   return getSignedUrl(
     client,
-    new PutObjectCommand({ Bucket: bucket, Key: key, ContentType: contentType }),
-    { expiresIn }
+    new PutObjectCommand({
+      Bucket: bucket,
+      Key: key,
+      ContentType: contentType,
+      ContentLength: size,
+    }),
+    { expiresIn, signableHeaders: new Set(["content-type", "content-length"]) }
   );
 }
 
