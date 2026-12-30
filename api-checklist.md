@@ -39,3 +39,10 @@ cookies are stored per host, so the two hosts act as two separate logins.
 - [ ] PATCH {parent: <user 1's collection>} as user 2: 404
 - [ ] PATCH <user 1's collection id> as user 2: 404
 - [ ] PATCH /api/collections/abc: 404
+- [ ] DELETE /api/collections/:id, empty collection: 204, then GET returns 404
+- [ ] DELETE a collection that has a sub-collection: 409, nothing deleted
+- [ ] DELETE the child first, then the parent: both 204
+- [ ] DELETE a collection with files inside (after uploads exist): 409
+- [ ] DELETE <user 1's id> as user 2: 404, and user 1's collection still exists
+- [ ] DELETE /api/collections/abc: 404
+- [ ] DELETE the same id twice: second call is 404
