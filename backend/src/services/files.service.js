@@ -93,3 +93,44 @@ export async function getDownloadUrl(ownerId, id) {
   const url = await createDownloadUrl(file.storageKey, file.name);
   return { url };
 }
+
+export async function updateFile(ownerId, id, { name, parent }) {
+  if (!isObjectId(id)) throw httpError(404, "File not found");
+
+  const file = await File.findOne({ _id: id, owner: ownerId });
+  if (!file) throw httpError(404, "File not found");
+  if (file.status !== "ready") throw httpError(409, "File isn't ready yet");
+
+  if (name !== undefined) file.name = name;
+
+  if (parent !== undefined) {
+    if (parent !== null) {
+      const target = await Collection.findOne({ _id: parent, owner: ownerId });
+      if (!target) throw httpError(404, "Collection not found");
+    }
+    file.parent = parent;
+  }
+
+  await file.save();
+  return toDto(file);
+}
+
+export async function deleteFile(ownerId, id) {
+  if (!isObjectId(id)) throw httpError(404, "File not found");
+
+  const file = await File.findOne({ _id: id, owner: ownerId });
+  if (!file) throw httpError(404, "File not found");
+
+  const { storageKey } = file;
+
+  // Record first: if this succeeds, the user's intent is met.
+  await file.deleteOne();
+
+  // Then the object. A failure here only leaves unreachable bytes behind,
+  // which a cleanup can sweep later, so log it and still succeed.
+  try {
+    await deleteObject(storageKey);
+  } catch (err) {
+    console.error("Could not delete object", storageKey, err);
+  }
+}
