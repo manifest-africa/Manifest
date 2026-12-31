@@ -72,3 +72,15 @@ cookies are stored per host, so the two hosts act as two separate logins.
 - [ ] GET /api/files/:id/download-url, pending file: 409
 - [ ] GET /api/files/<user 1's id>/download-url as user 2: 404
 - [ ] GET /api/files/abc/download-url: 404
+- [ ] PATCH /api/files/:id {name}: 200, renamed
+- [ ] PATCH {parent: <own collection id>}: 200, and GET /api/files?parent=<id> now lists it
+- [ ] PATCH {parent: null}: 200, back at the top level
+- [ ] PATCH {parent: <another user's collection>}: 404
+- [ ] PATCH with an empty body: 400
+- [ ] PATCH a pending file: 409
+- [ ] PATCH <user 1's file id> as user 2: 404
+- [ ] DELETE /api/files/:id (ready): 204, the object is gone from the R2 dashboard, and GET returns 404
+- [ ] DELETE a pending file: 204
+- [ ] DELETE <user 1's file id> as user 2: 404, and the file still exists
+- [ ] DELETE the same id twice: second call is 404
+- [ ] After deleting the files inside a collection, DELETE that collection: 204
