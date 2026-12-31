@@ -5,6 +5,7 @@ import { isObjectId } from "../utils/objectId.js";
 import {
   buildStorageKey,
   createUploadUrl,
+  createDownloadUrl,
   getObjectInfo,
   deleteObject,
 } from "../storage/r2.js";
@@ -66,4 +67,29 @@ export async function completeUpload(ownerId, id) {
   file.status = "ready";
   await file.save();
   return toDto(file);
+}
+
+export async function listFiles(ownerId, parent) {
+  if (parent !== undefined && !isObjectId(parent)) {
+    throw httpError(404, "Collection not found");
+  }
+
+  const files = await File.find({
+    owner: ownerId,
+    parent: parent ?? null,
+    status: "ready",
+  }).sort({ name: 1 });
+
+  return files.map(toDto);
+}
+
+export async function getDownloadUrl(ownerId, id) {
+  if (!isObjectId(id)) throw httpError(404, "File not found");
+
+  const file = await File.findOne({ _id: id, owner: ownerId });
+  if (!file) throw httpError(404, "File not found");
+  if (file.status !== "ready") throw httpError(409, "File isn't ready yet");
+
+  const url = await createDownloadUrl(file.storageKey, file.name);
+  return { url };
 }
