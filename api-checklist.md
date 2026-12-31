@@ -84,3 +84,9 @@ cookies are stored per host, so the two hosts act as two separate logins.
 - [ ] DELETE <user 1's file id> as user 2: 404, and the file still exists
 - [ ] DELETE the same id twice: second call is 404
 - [ ] After deleting the files inside a collection, DELETE that collection: 204
+
+## Cleanup
+- [ ] Collection with only a pending file inside: DELETE it returns 204
+- [ ] Request an upload URL and never upload; in Atlas change createdAt to 2 hours ago; after the next sweep (or a restart) the record is gone
+- [ ] A ready file older than 2 hours is not touched by the sweep
+- [ ] A pending file created 1 minute ago is not touched
