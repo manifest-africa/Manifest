@@ -62,3 +62,13 @@ cookies are stored per host, so the two hosts act as two separate logins.
 - [ ] Declare size 100, upload a different size: complete returns 400, and the file is gone
 - [ ] POST /api/files/<user 1's id>/complete as user 2: 404
 - [ ] POST /api/files/abc/complete: 404
+- [ ] GET /api/files (no parent): only your ready files at the top level, sorted by name
+- [ ] GET /api/files?parent=<collection id>: only ready files in that folder
+- [ ] A pending file does not appear in the list
+- [ ] GET /api/files?parent=abc: 404
+- [ ] GET /api/files as user 2: user 1's files do not appear
+- [ ] GET /api/files/:id/download-url, ready file: 200 with url, and opening the url downloads the file under its real name
+- [ ] The url stops working after about 60 seconds
+- [ ] GET /api/files/:id/download-url, pending file: 409
+- [ ] GET /api/files/<user 1's id>/download-url as user 2: 404
+- [ ] GET /api/files/abc/download-url: 404
