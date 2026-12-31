@@ -56,3 +56,9 @@ cookies are stored per host, so the two hosts act as two separate logins.
 - [ ] mimeType "banana": 400
 - [ ] parent = unused valid id: 404
 - [ ] parent = another user's collection: 404
+- [ ] POST /api/files/:id/complete after a real upload: 200, status ready
+- [ ] Call complete again: 200, same file (idempotent)
+- [ ] POST /api/files/:id/complete before uploading anything: 409
+- [ ] Declare size 100, upload a different size: complete returns 400, and the file is gone
+- [ ] POST /api/files/<user 1's id>/complete as user 2: 404
+- [ ] POST /api/files/abc/complete: 404
