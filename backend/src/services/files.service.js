@@ -1,7 +1,13 @@
 import { File } from "../models/File.js";
 import { Collection } from "../models/Collection.js";
 import { httpError } from "../utils/httpError.js";
-import { buildStorageKey, createUploadUrl } from "../storage/r2.js";
+import { isObjectId } from "../utils/objectId.js";
+import {
+  buildStorageKey,
+  createUploadUrl,
+  getObjectInfo,
+  deleteObject,
+} from "../storage/r2.js";
 
 function toDto(f) {
   return {
@@ -37,4 +43,27 @@ export async function requestUpload(ownerId, { name, size, mimeType, parent }) {
   const uploadUrl = await createUploadUrl(storageKey, mimeType, size);
 
   return { file: toDto(file), uploadUrl };
+}
+
+export async function completeUpload(ownerId, id) {
+  if (!isObjectId(id)) throw httpError(404, "File not found");
+
+  const file = await File.findOne({ _id: id, owner: ownerId });
+  if (!file) throw httpError(404, "File not found");
+
+  // Safe to repeat: a second call for a finished upload just returns it.
+  if (file.status === "ready") return toDto(file);
+
+  const info = await getObjectInfo(file.storageKey);
+  if (!info) throw httpError(409, "The upload hasn't finished yet");
+
+  if (info.size !== file.size) {
+    await deleteObject(file.storageKey);
+    await file.deleteOne();
+    throw httpError(400, "The uploaded file doesn't match what was declared");
+  }
+
+  file.status = "ready";
+  await file.save();
+  return toDto(file);
 }
