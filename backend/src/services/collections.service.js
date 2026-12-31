@@ -112,6 +112,7 @@ export async function deleteCollection(ownerId, id) {
   const files = await File.countDocuments({
     owner: ownerId,
     parent: collection._id,
+    status: "ready"
   });
 
   if (subCollections > 0 || files > 0) {
