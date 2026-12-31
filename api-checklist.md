@@ -46,3 +46,13 @@ cookies are stored per host, so the two hosts act as two separate logins.
 - [ ] DELETE <user 1's id> as user 2: 404, and user 1's collection still exists
 - [ ] DELETE /api/collections/abc: 404
 - [ ] DELETE the same id twice: second call is 404
+
+## Files
+- [ ] POST /api/files/upload-url, logged out: 401
+- [ ] POST /api/files/upload-url {name, size, mimeType}: 201 with file (status pending, no storageKey) and uploadUrl
+- [ ] Use the uploadUrl: PUT the file with the SAME Content-Type: 200
+- [ ] PUT with a different Content-Type: 403
+- [ ] size 0, or above the limit: 400
+- [ ] mimeType "banana": 400
+- [ ] parent = unused valid id: 404
+- [ ] parent = another user's collection: 404

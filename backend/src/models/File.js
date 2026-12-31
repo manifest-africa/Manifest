@@ -34,6 +34,11 @@ const fileSchema = new mongoose.Schema(
             type: mongoose.Schema.Types.ObjectId,
             ref: "Collection",
             default: null
+        },
+        status: {
+            type: String,
+            enum: ["pending", "ready"],
+            default: "pending"
         }
     },
     { timestamps: true }
