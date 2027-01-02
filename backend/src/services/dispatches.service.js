@@ -1,11 +1,13 @@
+import mongoose from "mongoose";
 import { File } from "../models/File.js";
 import { Collection } from "../models/Collection.js";
-import { httpError } from "../utils/httpError.js";
-import { MAX_DISPATCH_FILES } from "../config/limits.js";
 import { Dispatch } from "../models/Dispatch.js";
 import { Recipient } from "../models/Recipient.js";
+import { httpError } from "../utils/httpError.js";
+import { isObjectId } from "../utils/objectId.js";
 import { generateToken } from "../utils/tokens.js";
 import { dispatchStatus } from "../utils/dispatchStatus.js";
+import { MAX_DISPATCH_FILES } from "../config/limits.js";
 
 const clientUrl = process.env.CLIENT_URL;
 if (!clientUrl) {
@@ -30,9 +32,8 @@ function toDto(d) {
 }
 
 export async function resolveSelection(ownerId, { fileIds, collectionIds }) {
-  const wanted = new Set();   // file ids as strings
+  const wanted = new Set();
 
-  // 1. Files picked directly: all must be yours and ready.
   const directIds = [...new Set(fileIds)];
   if (directIds.length > 0) {
     const direct = await File.find({ _id: { $in: directIds }, owner: ownerId, status: "ready" });
@@ -40,7 +41,6 @@ export async function resolveSelection(ownerId, { fileIds, collectionIds }) {
     direct.forEach((f) => wanted.add(String(f._id)));
   }
 
-  // 2. Collections picked: all must be yours. Then walk down the tree.
   const pickedIds = [...new Set(collectionIds)];
   if (pickedIds.length > 0) {
     const picked = await Collection.find({ _id: { $in: pickedIds }, owner: ownerId });
@@ -54,7 +54,11 @@ export async function resolveSelection(ownerId, { fileIds, collectionIds }) {
       level.forEach((id) => visited.add(id));
     }
 
-    const inside = await File.find({ owner: ownerId, parent: { $in: [...visited] }, status: "ready" });
+    const inside = await File.find({
+      owner: ownerId,
+      parent: { $in: [...visited] },
+      status: "ready",
+    });
     inside.forEach((f) => wanted.add(String(f._id)));
   }
 
@@ -64,10 +68,11 @@ export async function resolveSelection(ownerId, { fileIds, collectionIds }) {
   return [...wanted];
 }
 
-export async function createDispatch(ownerId, { title, message, fileIds, collectionIds, recipients, expiresAt }) {
+export async function createDispatch(
+  ownerId,
+  { title, message, fileIds, collectionIds, recipients, expiresAt }
+) {
   const files = await resolveSelection(ownerId, { fileIds, collectionIds });
-
-  // one token per recipient
   const prepared = recipients.map((r) => ({ ...r, ...generateToken() }));
 
   const dispatch = await Dispatch.create({
@@ -100,7 +105,71 @@ export async function createDispatch(ownerId, { title, message, fileIds, collect
     };
   } catch (err) {
     await Recipient.deleteMany({ dispatch: dispatch._id });
-    await Dispatch.deleteOne();
+    await dispatch.deleteOne();
     throw err;
   }
+}
+
+export async function listDispatches(ownerId) {
+  const dispatches = await Dispatch.find({ owner: ownerId })
+    .sort({ createdAt: -1 })
+    .limit(100);
+
+  // aggregate() does NOT cast strings to ObjectIds the way find() does,
+  // so the owner id must be converted by hand.
+  const counts = await Recipient.aggregate([
+    {
+      $match: {
+        owner: new mongoose.Types.ObjectId(ownerId),
+        dispatch: { $in: dispatches.map((d) => d._id) },
+      },
+    },
+    { $group: { _id: "$dispatch", count: { $sum: 1 } } },
+  ]);
+  const countById = new Map(counts.map((c) => [String(c._id), c.count]));
+
+  return dispatches.map((d) => ({
+    ...toDto(d),
+    recipientCount: countById.get(String(d._id)) ?? 0,
+  }));
+}
+
+export async function getDispatch(ownerId, id) {
+  if (!isObjectId(id)) throw httpError(404, "Dispatch not found");
+
+  const dispatch = await Dispatch.findOne({ _id: id, owner: ownerId });
+  if (!dispatch) throw httpError(404, "Dispatch not found");
+
+  const recipients = await Recipient.find({ owner: ownerId, dispatch: dispatch._id }).sort({
+    createdAt: 1,
+  });
+  const files = await File.find({ owner: ownerId, _id: { $in: dispatch.files } }).sort({
+    name: 1,
+  });
+
+  return {
+    dispatch: toDto(dispatch),
+    recipients: recipients.map((r) => ({ id: r._id, name: r.name, email: r.email })),
+    files: files.map((f) => ({
+      id: f._id,
+      name: f.name,
+      size: f.size,
+      mimeType: f.mimeType,
+    })),
+  };
+}
+
+export async function revokeDispatch(ownerId, id) {
+  if (!isObjectId(id)) throw httpError(404, "Dispatch not found");
+
+  const dispatch = await Dispatch.findOne({ _id: id, owner: ownerId });
+  if (!dispatch) throw httpError(404, "Dispatch not found");
+
+  // Idempotent: revoking twice keeps the first revocation time.
+  if (!dispatch.revokedAt) {
+    dispatch.revokedAt = new Date();
+    await dispatch.save();
+  }
+
+  return toDto(dispatch);
 }
