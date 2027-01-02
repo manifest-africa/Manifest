@@ -9,6 +9,7 @@ import {
   getObjectInfo,
   deleteObject,
 } from "../storage/r2.js";
+import { Dispatch } from "../models/Dispatch.js";
 
 function toDto(f) {
   return {
@@ -123,11 +124,14 @@ export async function deleteFile(ownerId, id) {
 
   const { storageKey } = file;
 
-  // Record first: if this succeeds, the user's intent is met.
   await file.deleteOne();
 
-  // Then the object. A failure here only leaves unreachable bytes behind,
-  // which a cleanup can sweep later, so log it and still succeed.
+  // A deleted file must also leave every Dispatch it was in.
+  await Dispatch.updateMany(
+    { owner: ownerId, files: file._id },
+    { $pull: { files: file._id } }
+  );
+
   try {
     await deleteObject(storageKey);
   } catch (err) {
