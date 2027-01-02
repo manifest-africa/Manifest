@@ -90,3 +90,41 @@ cookies are stored per host, so the two hosts act as two separate logins.
 - [ ] Request an upload URL and never upload; in Atlas change createdAt to 2 hours ago; after the next sweep (or a restart) the record is gone
 - [ ] A ready file older than 2 hours is not touched by the sweep
 - [ ] A pending file created 1 minute ago is not touched
+
+## Dispatches
+- [ ] POST /api/dispatches, logged out: 401
+- [ ] POST with one ready file and one recipient: 201, with dispatch (status active, fileCount 1) and a link per recipient
+- [ ] POST with a collection that has files in sub-folders: fileCount includes those files
+- [ ] A file picked directly and also inside a picked collection: counted once
+- [ ] POST with no files and no collections: 400
+- [ ] POST with no recipients: 400
+- [ ] POST with the same recipient email twice: 400
+- [ ] POST with an expiry in the past: 400
+- [ ] POST with a pending file id: 404
+- [ ] POST with another user's file or collection id: 404
+- [ ] Response has Cache-Control: no-store
+- [ ] In Atlas, recipients hold tokenHash and no raw token
+- [ ] GET /api/dispatches: only my dispatches, newest first, each with recipientCount
+- [ ] GET /api/dispatches as user 2: user 1's dispatches do not appear
+- [ ] GET /api/dispatches/:id: dispatch, recipients (no links, no tokens), files with names
+- [ ] GET /api/dispatches/<user 1's id> as user 2: 404
+- [ ] GET /api/dispatches/abc: 404
+- [ ] POST /api/dispatches/:id/revoke: 200, status revoked
+- [ ] Revoke twice: second call is 200 and revokedAt is unchanged
+- [ ] POST /api/dispatches/<user 1's id>/revoke as user 2: 404
+- [ ] Delete a file that is in a dispatch: GET the dispatch shows fewer files, and fileCount drops
+
+## Public (no login; use a link from POST /api/dispatches)
+- [ ] GET /api/public/dispatches/<token>: 200 with title, sender name, files; no emails, no storage keys
+- [ ] The same request without any cookie works (public)
+- [ ] GET with a random 43-character token: 404
+- [ ] GET with "abc": 404
+- [ ] Revoke the dispatch: the same link returns 410 (withdrawn)
+- [ ] Dispatch with a past expiresAt (edit it in Atlas): 410 (expired)
+- [ ] POST .../files/<fileId>/download: 200 with url, and the file downloads
+- [ ] POST with a file id that is NOT in this dispatch (another of your own files): 404
+- [ ] POST with another user's file id: 404
+- [ ] POST after the file is deleted from the Library: 404
+- [ ] After opening: the opened receipt exists in Atlas; after downloading: a downloaded receipt with the file id
+- [ ] Every public response has Cache-Control: no-store
+- [ ] The link of recipient A cannot be used to see recipient B's name
