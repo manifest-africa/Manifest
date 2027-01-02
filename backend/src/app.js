@@ -3,6 +3,7 @@ import cors from "cors";
 import healthRoutes from "./routes/health.routes.js";
 import authRoutes from "./routes/auth.routes.js"
 import filesRoutes from "./routes/files.routes.js";
+import dispatchesRoutes from "./routes/dispatches.routes.js";
 import collectionsRoutes from "./routes/collections.routes.js";
 import { requestLogger } from "./middleware/requestLogger.js";
 import { errorHandler } from "./middleware/errorHandler.js";
@@ -24,6 +25,7 @@ app.use("/api/health", healthRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/collections", collectionsRoutes);
 app.use("/api/files", filesRoutes);
+app.use("/api/dispatches", dispatchesRoutes);
 
 
 app.use(notFound);
